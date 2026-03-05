@@ -106,6 +106,22 @@ public class InMemoryCacheTests
     }
 
     [Fact]
+    public void Set_UpdateExistingKey_PromotesToMostRecentlyUsed_ForEviction()
+    {
+        using var cache = new InMemoryCache<int, string>(2);
+        cache.Set(1, "a");
+        cache.Set(2, "b");
+
+        cache.Set(1, "updated");
+        cache.Set(3, "c");
+
+        Assert.Equal(2, cache.Count);
+        Assert.True(cache.Contains(1));
+        Assert.False(cache.Contains(2));
+        Assert.True(cache.Contains(3));
+    }
+
+    [Fact]
     public void Constructor_ZeroCapacity_ThrowsArgumentOutOfRangeException()
     {
         Assert.Throws<ArgumentOutOfRangeException>(

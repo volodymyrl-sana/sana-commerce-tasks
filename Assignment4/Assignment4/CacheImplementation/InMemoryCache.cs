@@ -8,7 +8,7 @@ public class InMemoryCache<TKey, TValue> : ICache<TKey, TValue>, IDisposable
     private readonly IEviction<TKey> _eviction;
     private readonly ReaderWriterLockSlim _lock = new();
     private bool _disposed;
-    
+
     public InMemoryCache(int capacity, IEviction<TKey>? evictionStrategy = null)
     {
         if (capacity <= 0)
@@ -39,7 +39,7 @@ public class InMemoryCache<TKey, TValue> : ICache<TKey, TValue>, IDisposable
     public bool TryGet(TKey key, out TValue? value)
     {
         ThrowIfDisposed();
-        
+
         _lock.EnterReadLock();
         try
         {
@@ -79,7 +79,6 @@ public class InMemoryCache<TKey, TValue> : ICache<TKey, TValue>, IDisposable
             if (_store.ContainsKey(key))
             {
                 _store[key] = value;
-                _eviction.OnAccessed(key);
                 return;
             }
 
